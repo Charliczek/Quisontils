@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qui sont-ils ?</title>
+<meta name="claude:search" content="Gra-quiz z francuskiego: rodzaj i liczba przymiotników, kolory, uzgodnienie z zaimkami, c'est i ce sont, żeńskie formy funkcji, przyimki à i de, pytania oraz faire, connaître i venir. Wstęp ze slajdami, potem pięć poziomów po osiem pytań z możliwością wyboru poziomu. Czarne tło z animowaną konstelacją trójkątów.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: konstelacja na czarnym aksamicie, spokojna elegancja, czytelna z końca sali
+   IDEA: mapa nieba, na której każda dobra odpowiedź zapala nowe gwiazdy
+   PICTURE: animowane pole trójkątnych punktów świetlnych (canvas), skupione w chmurę na starcie
+   COLOUR and TYPE: czerń #000, biel, fiolet #8052ff (jedyny pełny przycisk), bursztyn #ffb829; Inter z ss01, nagłówki 400 z ciasnym światłem
+   LAYOUT: start dwukolumnowy asymetryczny, gra w jednej kolumnie, bez cieni i ramek */
+:root{color-scheme:dark;--void:#000;--ink:#fff;--ash:#9a9a9a;--mist:#bdbdbd;--iris:#8052ff;--saff:#ffb829;--teal:#1fb89a;--mag:#ff4fb8;--blue:#3d8bff;--ok:#2fd39a;--bad:#ff4d6d;--soft:#ffffff0d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;background:#000}
+body{margin:0;color:var(--ink);font:300 clamp(17px,1.6vw,22px)/1.5 Inter,system-ui,sans-serif;font-feature-settings:"ss01" on;overflow-x:clip}
+h1,h2,.big{font-weight:400;line-height:1;margin:0;letter-spacing:-.04em;text-wrap:balance}
+.lab{font-weight:600;text-transform:uppercase;letter-spacing:.025em;font-size:clamp(13px,1.3vw,17px);color:var(--ash)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--saff);outline-offset:4px}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;min-height:100dvh;max-width:1280px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px);display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.cta{background:var(--iris);color:#fff;font-weight:600;text-transform:uppercase;letter-spacing:.025em;font-size:clamp(18px,2.2vw,26px);padding:.7em 1.6em;border-radius:999px;min-height:60px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.cta:hover{background:#946cff}.cta:active{transform:scale(.96)}
+.ghost{color:var(--mist);font-weight:400;text-transform:uppercase;letter-spacing:.025em;font-size:clamp(15px,1.6vw,19px);padding:.7em 1em;min-height:56px;border-radius:24px}
+.ghost:hover{color:#fff}
+.fade{animation:in .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<style>
+.start{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,60px)}
+.start h1{font-size:clamp(46px,8.4vw,113px)}
+.start h1 span{color:var(--saff)}
+.start p{margin:0;color:var(--mist);font-weight:200;font-size:clamp(19px,2.2vw,28px);max-width:30ch}
+.col{display:grid;gap:clamp(16px,3vh,30px);justify-items:start}
+#hero{aspect-ratio:1;width:100%;max-height:70vh}
+.levels{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.levels button{display:flex;gap:.8em;align-items:baseline;color:var(--mist);font-weight:300;text-align:left;padding:2px 0;min-height:36px;transition:color .2s}.levels button:hover{color:#fff}.levels button span{color:var(--ash);font-size:.75em}
+.levels b{color:var(--iris);font-weight:600}
+.toggle{display:flex;align-items:center;gap:.7em;font-weight:400;color:var(--mist);min-height:56px}
+.sw{width:58px;height:32px;border-radius:99px;background:#222;position:relative;flex:none;transition:.25s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s cubic-bezier(.2,.8,.2,1)}
+.toggle[aria-pressed=true]{color:#fff}.toggle[aria-pressed=true] .sw{background:var(--saff)}.toggle[aria-pressed=true] .sw::after{left:30px}
+.rec{color:var(--ash);font-size:.85em}.rec b{color:var(--saff);font-weight:600}
+@media(max-width:760px){.start{grid-template-columns:minmax(0,1fr)}#hero{order:-1;max-height:32vh;justify-self:center;width:auto;height:32vh}}
+</style>
+<style>
+.hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+.hud .lv{font-size:clamp(18px,2.2vw,28px);font-weight:400;letter-spacing:-.02em}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline}
+.stats b{color:#fff;font-weight:600;font-size:1.25em;letter-spacing:-.02em;margin-left:.3em}
+.ser{color:var(--saff);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.track{display:flex;justify-content:space-between;align-items:center;gap:2px;margin:0;padding:0;list-style:none;height:22px}
+.track li{flex:0 1 10px;aspect-ratio:1;border-radius:50%;background:#2a2a2a;transition:.4s}
+.track li.ok{background:var(--ok);box-shadow:0 0 12px var(--ok)}.track li.no{background:var(--bad)}
+.track li.now{background:var(--iris);transform:scale(1.6);box-shadow:0 0 14px var(--iris)}
+.track li.gap{flex:0 0 2px;aspect-ratio:auto;height:16px;border-radius:0;background:#333}
+.timer{height:6px;border-radius:99px;background:#1a1a1a;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--iris),var(--saff));border-radius:99px}
+.timer.low i{background:var(--bad)}
+.q{padding:clamp(10px,3vh,40px) 0;text-align:center}
+.q .lab{margin-bottom:.8em}
+.q .s{font-weight:400;font-size:clamp(26px,4.4vw,58px);line-height:1.15;letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
+.blank{display:inline-block;min-width:3em;border-bottom:3px solid var(--saff);color:var(--saff);transition:color .3s}
+.blank.fill{color:var(--ok);border-color:var(--ok)}
+.q .v{color:var(--ash);font-weight:200;font-size:.6em;white-space:nowrap}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.4vw,16px)}
+.ans button{display:flex;align-items:center;gap:.7em;text-align:left;font-weight:400;letter-spacing:-.01em;font-size:clamp(21px,2.8vw,34px);padding:.6em .8em;border-radius:24px;min-height:clamp(64px,10vh,96px);background:var(--soft);transition:background .25s,opacity .3s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.ans button:hover{background:#ffffff1a}.ans button:active{transform:scale(.97)}
+.ans .k{flex:none;width:1.3em;height:1.3em}
+.ans .k path{fill:none;stroke-width:2.2}
+.ans button.dim{opacity:.22}
+.ans button.good{background:var(--ok);color:#00170f;opacity:1}.ans button.good path{stroke:#00170f}
+.ans button.wrong{background:var(--bad);color:#fff;opacity:1;animation:shake .4s}.ans button.wrong path{stroke:#fff}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+.fb p{margin:0;flex:1 1 320px;font-size:clamp(18px,2vw,26px);color:var(--mist)}
+.fb strong{color:var(--ok);font-weight:600}.fb.no strong{color:var(--bad)}
+.pts{color:var(--saff);font-weight:600;white-space:nowrap;font-size:clamp(20px,2.4vw,30px)}
+@media(max-width:600px){.ans{grid-template-columns:minmax(0,1fr)}.ans button{min-height:58px}}
+</style>
+<style>
+.panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(12px,2.6vh,28px)}
+.panel h2{font-size:clamp(34px,6vw,78px)}
+.panel .big{font-size:clamp(80px,16vw,200px);color:var(--saff)}
+.panel p{margin:0;color:var(--mist);font-weight:200;font-size:clamp(19px,2.2vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center}
+.stars{display:flex;gap:14px}.stars svg{width:clamp(60px,10vw,110px);height:auto}
+.stars svg.on{animation:spin .9s cubic-bezier(.2,.8,.2,1) both}
+.stars svg:nth-child(2){animation-delay:.2s}.stars svg:nth-child(3){animation-delay:.4s}
+@keyframes spin{from{opacity:0;transform:scale(.2) rotate(-120deg)}}
+.score{font-size:clamp(28px,4.4vw,52px)!important;font-weight:400!important;color:#fff!important;letter-spacing:-.03em}
+.review{width:100%;max-width:900px;text-align:left;display:grid;gap:18px;margin:0;padding:0;list-style:none}
+.review li{padding-left:1.2em;position:relative;font-weight:400}
+.review li::before{content:"";position:absolute;left:0;top:.45em;border:7px solid transparent;border-left:10px solid var(--bad)}
+.review b{color:var(--ok);font-weight:600}.review small{display:block;color:var(--ash);font-weight:300;font-size:.82em;margin-top:.2em}
+.count{font-size:clamp(130px,26vw,300px)!important;color:#fff!important;animation:zoom .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes zoom{from{opacity:0;transform:scale(1.8);filter:blur(12px)}}
+</style>
+<style>
+.brief{flex:1;display:flex;flex-direction:column;gap:clamp(12px,2.4vh,26px)}
+.btop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.slide{flex:1;display:grid;align-content:center;gap:clamp(14px,3vh,34px)}
+.slide h2{font-size:clamp(34px,5.6vw,76px)}
+.slide h2 span{color:var(--saff)}
+.pl{margin:0;color:var(--mist);font-weight:300;font-size:clamp(17px,1.8vw,24px);max-width:62ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(18px,3vh,32px) clamp(24px,4vw,64px)}
+.blk{display:grid;gap:8px;align-content:start}
+.blk h3{margin:0;font-weight:400;letter-spacing:-.03em;font-size:clamp(26px,3.2vw,44px)}
+.ex{font-weight:400;letter-spacing:-.02em;font-size:clamp(21px,2.6vw,34px);line-height:1.3;margin:0}
+.ex em,.cj em,.gr em{font-style:normal;color:var(--saff)}
+.ex s,.cj s{color:var(--bad);text-decoration-thickness:3px}
+.c1{color:var(--saff)}.c2{color:#a58bff}.c3{color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border-radius:999px;background:var(--soft);padding:.2em .8em;color:var(--saff);font-weight:400;font-size:clamp(16px,1.7vw,22px);white-space:nowrap}
+.cj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px;font-weight:400;font-size:clamp(20px,2.4vw,32px);letter-spacing:-.02em}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:4px 24px;font-weight:400;font-size:clamp(18px,2vw,26px)}
+.gr span{color:var(--ash)}
+.formula{font-weight:400;letter-spacing:-.03em;font-size:clamp(26px,4vw,54px);line-height:1.15}
+.tl{width:100%;max-height:34vh}
+.tl text{font-family:Inter,sans-serif;fill:#fff;font-size:22px}
+.bnav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.dots i{width:9px;height:9px;border-radius:50%;background:#333;transition:.3s}.dots i.on{background:var(--iris);transform:scale(1.4)}
+@media(max-width:600px){.cj{grid-template-columns:minmax(0,1fr)}.bnav .ghost{padding-inline:.4em}}
+</style>
+<div id="app"></div>
+<script>
+{
+/* ===== niebo: trójkątne punkty świetlne ===== */
+const cv=document.getElementById('sky'),cx=cv.getContext('2d'),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL=['#8052ff','#ffb829','#1fb89a','#ff4fb8','#3d8bff'];
+let W=0,H=0,dpr=1;const amb=[],clu=[],fx=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',size);size();
+for(let i=0;i<110;i++)amb.push({x:rnd(0,1),y:rnd(0,1),s:rnd(2,5),r:rnd(0,6.3),vr:rnd(-.3,.3),vx:rnd(-.004,.004),vy:rnd(-.006,-.001),c:COL[i%5],p:rnd(0,6.3)});
+const blobs=[[-.25,-.1,.55],[.25,-.15,.5],[0,.2,.5],[-.35,.25,.35],[.38,.22,.32]];
+while(clu.length<650){const x=rnd(-1,1),y=rnd(-1,1);let d=0;for(const[b0,b1,r]of blobs)d=Math.max(d,1-Math.hypot(x-b0,y-b1)/r);if(d>0&&Math.random()<d+.15)clu.push({x,y,s:rnd(1.5,5),r:rnd(0,6.3),vr:rnd(-.5,.5),c:COL[Math.floor(Math.random()*5)],p:rnd(0,6.3),k:d})}
+function tri(x,y,s,r,c,a){cx.globalAlpha=a;cx.strokeStyle=c;cx.beginPath();for(let i=0;i<3;i++){const an=r+i*2.094;i?cx.lineTo(x+Math.cos(an)*s,y+Math.sin(an)*s):cx.moveTo(x+Math.cos(an)*s,y+Math.sin(an)*s)}cx.closePath();cx.stroke()}
+let last=performance.now(),heroBox=null;
+function sky(now){
+ const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+ cx.clearRect(0,0,W,H);cx.lineWidth=1.3;
+ for(const p of amb){if(!RM){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y<-.05)p.y=1.05;if(p.x<-.05)p.x=1.05;if(p.x>1.05)p.x=-.05}tri(p.x*W,p.y*H,p.s,p.r,p.c,.18+.12*Math.sin(t*.8+p.p))}
+ const h=document.getElementById('hero');heroBox=h?h.getBoundingClientRect():null;
+ if(heroBox&&heroBox.width){const R=Math.min(heroBox.width,heroBox.height)*.5,ox=heroBox.left+heroBox.width/2,oy=heroBox.top+heroBox.height/2,rot=RM?0:t*.06,co=Math.cos(rot),si=Math.sin(rot*.5)*.15;
+  for(const p of clu){const x=p.x*co-p.y*si,y=p.y+p.x*si,b=RM?0:Math.sin(t*1.2+p.p)*3;tri(ox+x*R+b,oy+y*R*.9+b*.6,p.s,p.r+(RM?0:t*p.vr),p.c,.35+.55*p.k*(.6+.4*Math.sin(t*2+p.p)))}}
+ for(let i=fx.length-1;i>=0;i--){const p=fx[i];p.l-=dt;if(p.l<=0){fx.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy=p.vy*.97+40*dt;p.r+=p.vr*dt;tri(p.x,p.y,p.s,p.r,p.c,Math.min(1,p.l*1.5))}
+ cx.globalAlpha=1;requestAnimationFrame(sky);
+}
+requestAnimationFrame(sky);
+function burst(el,n){if(RM||!el)return;const b=el.getBoundingClientRect();for(let i=0;i<n;i++){const a=rnd(0,6.3),v=rnd(120,420);fx.push({x:b.left+b.width/2,y:b.top+b.height/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:rnd(3,8),r:rnd(0,6),vr:rnd(-6,6),c:COL[i%5],l:rnd(.7,1.3)})}}
+
+/* ===== pytania ===== */
+const LV=[
+{name:"Rodzaj żeński przymiotników",info:"+e, podwojenie, zmiana końcówki",qs:[
+{s:"Franz est allemand. Petra est ___.",v:"allemand",ok:"allemande",bad:["allemand","allemante","allemandé"],why:"Reguła ogólna: rodzaj męski + -e. Końcowe -d staje się słyszalne: allemande."},
+{s:"Le mari de Zoé est sympathique. La femme de Max est ___.",v:"sympathique",ok:"sympathique",bad:["sympathiquee","sympathiquée","sympathiqu"],why:"Forma męska kończy się na -e, więc żeńska jest identyczna."},
+{s:"Giorgio est italien. Bruna est ___.",v:"italien",ok:"italienne",bad:["italiene","italien","italienée"],why:"-en → -enne: podwajamy n."},
+{s:"Il est ponctuel. Elle est ___.",v:"ponctuel",ok:"ponctuelle",bad:["ponctuele","ponctuel","ponctuelée"],why:"-el → -elle: podwajamy l."},
+{s:"Marc est sportif. Cathy est ___.",v:"sportif",ok:"sportive",bad:["sportife","sportifve","sportiffe"],why:"-f → -ve: sportif, sportive."},
+{s:"Il est calculateur. Elle est ___.",v:"calculateur",ok:"calculatrice",bad:["calculateuse","calculatrisse","calculateure"],why:"-teur → -trice: calculatrice."},
+{s:"Il est étranger. Elle est ___.",v:"étranger",ok:"étrangère",bad:["étrangere","étrangeuse","étrangerre"],why:"-er → -ère, z akcentem è."},
+{s:"Un poisson frais et une viande ___.",v:"frais",ok:"fraîche",bad:["fraisse","fraîse","fraîcque"],why:"Przypadek szczególny: frais → fraîche."}]},
+{name:"Liczba mnoga i kolory",info:"+s, -aux, grupy mieszane, kolory",qs:[
+{s:"Paul et Marc sont ___.",v:"beau",ok:"beaux",bad:["beaus","belles","beau"],why:"-eau → -eaux: beaux."},
+{s:"Paul et David sont ___.",v:"original",ok:"originaux",bad:["originals","originales","originauxs"],why:"-al → -aux w liczbie mnogiej rodzaju męskiego: originaux."},
+{s:"Anne et Marie sont ___.",v:"original",ok:"originales",bad:["originaux","originals","originalles"],why:"Rodzaj żeński w liczbie mnogiej jest regularny: originale → originales."},
+{s:"Le père de Jim est roux. Les parents de Jim sont ___.",v:"roux",ok:"roux",bad:["rouxs","rousses","rouxes"],why:"Forma kończy się na -x, więc liczba mnoga jest identyczna. Grupa mieszana, więc rodzaj męski."},
+{s:"Paul, Anne et Marie sont ___.",v:"brun",ok:"bruns",bad:["brunes","brun","brunts"],why:"Grupa mieszana (kobiety i mężczyzna) ma uzgodnienie w rodzaju męskim: bruns."},
+{s:"Un sac marron. Des sacs ___.",v:"marron",ok:"marron",bad:["marrons","marronnes","marronne"],why:"Kolory pochodzące od nazwy przedmiotu się nie zmieniają: des sacs marron."},
+{s:"Des pulls ___.",v:"bleu marine",ok:"bleu marine",bad:["bleus marine","bleus marines","bleu marines"],why:"Kolory złożone się nie zmieniają: des pulls bleu marine."},
+{s:"Des robes ___.",v:"rose",ok:"roses",bad:["rose","rosses","rosés"],why:"Wyjątek: rose, mauve, violette i châtain się uzgadniają: des robes roses."}]},
+{name:"C'est, ce sont i zaimki",info:"uzgodnienie z je, tu, vous, on",qs:[
+{s:"___ des diplomates.",v:"",ok:"Ce sont",bad:["C'est","Ce est","Ils est"],why:"Przed liczbą mnogą (des diplomates) używamy ce sont."},
+{s:"Tu es ___, ma chérie ?",v:"prêt",ok:"prête",bad:["prêt","prêts","prêtes"],why:"Je i tu: rodzaj zależy od osoby, liczba pojedyncza. Ma chérie to kobieta: prête."},
+{s:"Vous êtes ___, messieurs ?",v:"satisfait",ok:"satisfaits",bad:["satisfait","satisfaites","satisfaite"],why:"Vous w liczbie mnogiej, panowie: rodzaj męski, liczba mnoga."},
+{s:"Vous êtes ___, madame ?",v:"seul",ok:"seule",bad:["seul","seules","seuls"],why:"Vous grzecznościowe do jednej kobiety: rodzaj żeński, liczba pojedyncza."},
+{s:"Olga, Elsa et moi, on est ___.",v:"polonais",ok:"polonaises",bad:["polonais","polonaise","polonaisses"],why:"On = nous (same kobiety): czasownik w liczbie pojedynczej, przymiotnik w żeńskiej mnogiej."},
+{s:"En France, on est ___.",v:"gourmand",ok:"gourmand",bad:["gourmands","gourmande","gourmandes"],why:"On = tout le monde: rodzaj męski, liczba pojedyncza."},
+{s:"Quand on est sportive, on est ___.",v:"musclé",ok:"musclée",bad:["musclé","musclés","musclées"],why:"On = kobieta: rodzaj żeński, liczba pojedyncza."},
+{s:"Mes frères et moi, on est tous ___.",v:"blond",ok:"blonds",bad:["blond","blondes","blonde"],why:"On = nous (mężczyźni): rodzaj męski, liczba mnoga."}]},
+{name:"Funkcje, à i de",info:"żeńskie formy i przyimki",qs:[
+{s:"C'est une ___ adjointe.",v:"directeur",ok:"directrice",bad:["directeuse","directeure","directrise"],why:"Un directeur adjoint → une directrice adjointe."},
+{s:"C'est la première ___.",v:"conseiller",ok:"conseillère",bad:["conseillere","conseilleuse","conseillerse"],why:"Un premier conseiller → une première conseillère, z akcentem è."},
+{s:"C'est une ___ culturelle.",v:"attaché",ok:"attachée",bad:["attaché","attachéee","attachèe"],why:"Un attaché → une attachée: dodajemy -e."},
+{s:"Il est ___ Conseil de l'Europe.",v:"à + le",ok:"au",bad:["à le","à la","aux"],why:"À + le = au: il est au Conseil de l'Europe."},
+{s:"Il travaille ___ UNESCO.",v:"à + l'",ok:"à l'",bad:["au","à la","aux"],why:"Przed samogłoską: à + l' = à l'. Il est à l'UNESCO."},
+{s:"Elle est consultante ___ Nations Unies.",v:"à + les",ok:"aux",bad:["à les","au","des"],why:"À + les = aux: consultante aux Nations Unies."},
+{s:"Il est chargé ___ problèmes écologiques.",v:"de + les",ok:"des",bad:["de les","du","de la"],why:"De + les = des: chargé des problèmes écologiques."},
+{s:"Il est responsable ___ sécurité.",v:"de + la",ok:"de la",bad:["du","des","de l'"],why:"De + la się nie ściąga: responsable de la sécurité."}]},
+{name:"Pytania i czasowniki",info:"interrogation, faire, connaître, venir",qs:[
+{s:"Vous habitez ___ ? J'habite 10, rue de Verdun.",v:"",ok:"où",bad:["quand","comment","qui"],why:"Odpowiedź to adres, więc pytamy gdzie: où."},
+{s:"Elle s'appelle ___ ? Carla Ponti.",v:"",ok:"comment",bad:["où","quand","qui est-ce qui"],why:"O imię i nazwisko pytamy: elle s'appelle comment ?"},
+{s:"___ tu fais au Parlement ?",v:"",ok:"Qu'est-ce que",bad:["Qui est-ce qui","Qu'est-ce qu'","Quand est-ce"],why:"Pytamy o rzecz (co robisz?): qu'est-ce que. Qu' tylko przed samogłoską."},
+{s:"___ connaît la directrice ?",v:"",ok:"Qui est-ce qui",bad:["Qu'est-ce que","Qu'est-ce qu'","Qui est-ce que"],why:"Pytamy o osobę, która jest podmiotem (kto zna?): qui est-ce qui."},
+{s:"Vous ___ à la réunion ?",v:"venir",ok:"venez",bad:["venons","viennez","venit"],why:"Venir: vous venez."},
+{s:"Ils ___ de Genève.",v:"venir",ok:"viennent",bad:["venent","vienent","venez"],why:"Venir: ils viennent, z podwójnym n."},
+{s:"Nous ___ Carla Ponti.",v:"connaître",ok:"connaissons",bad:["connaisons","connaîtons","connaissez"],why:"Connaître: nous connaissons, z podwójnym s."},
+{s:"Qu'est-ce qu'ils ___ le week-end ?",v:"faire",ok:"font",bad:["faisent","fasent","faites"],why:"Faire: ils font. Faites to forma dla vous."}]}];
+
+/* ===== wstęp ===== */
+const IN=[
+{lab:"Wstęp · c'est, ce sont",t:"C'est… <span>ce sont…</span>",h:`<div class="cols">
+<div class="blk"><h3 class="c1">C'est + liczba pojedyncza</h3><p class="ex">C'est Carlo Baccini.<br>C'est un diplomate.<br>C'est une journaliste.</p></div>
+<div class="blk"><h3 class="c2">Ce sont + liczba mnoga</h3><p class="ex">Ce sont des diplomates.<br>Ce sont Ute Nenning et Carlo Baccini.<br>Ce sont des journalistes.</p></div></div>
+<p class="pl">Pytanie o osobę: C'est qui&#8239;? C'est une journaliste&#8239;? Oui / non, c'est un / une...</p>`},
+{lab:"Wstęp · rodzaj żeński",t:"Paul est grand, <span>Anne est grande</span>",h:`<div class="cols">
+<div class="blk"><h3 class="c1">Reguła ogólna: + e</h3><p class="ex">grand → grand<em>e</em><br>original → original<em>e</em><br>marié → marié<em>e</em></p></div>
+<div class="blk"><h3 class="c2">Kończy się na -e: bez zmian</h3><p class="ex">Il est sympathique.<br>Elle est sympathique.</p></div>
+<div class="blk"><h3 class="c3">Podwojenie spółgłoski</h3><p class="ex">italien → italie<em>nne</em><br>mignon → migno<em>nne</em><br>ponctuel → ponctue<em>lle</em></p></div></div>
+<p class="pl">Końcowe -s, -d, -t są nieme w rodzaju męskim i słyszalne w żeńskim: grand / grande, intelligent / intelligente.</p>`},
+{lab:"Wstęp · zmiana końcówki",t:"Sportif, <span>sportive</span>",h:`<div class="gr" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))">
+<div>-f → <em>-ve</em> · sportif, sporti<em>ve</em></div><div>-eux → <em>-euse</em> · sérieux, sérieu<em>se</em></div><div>-eur → <em>-euse</em> · rêveur, rêve<em>use</em></div><div>-teur → <em>-trice</em> · calculateur, calcula<em>trice</em></div><div>-er → <em>-ère</em> · étranger, étrang<em>ère</em></div><div>-et → <em>-ète</em> · discret, discr<em>ète</em></div></div>
+<p class="pl">Przypadki szczególne:</p>
+<div class="chips"><span>beau / belle</span><span>nouveau / nouvelle</span><span>vieux / vieille</span><span>gentil / gentille</span><span>faux / fausse</span><span>doux / douce</span><span>roux / rousse</span><span>jaloux / jalouse</span><span>gros / grosse</span><span>bas / basse</span><span>fou / folle</span><span>long / longue</span><span>frais / fraîche</span><span>sec / sèche</span><span>blanc / blanche</span><span>grec / grecque</span><span>public / publique</span></div>`},
+{lab:"Wstęp · liczba mnoga",t:"Grands, <span>grandes</span>",h:`<div class="cols">
+<div class="blk"><h3 class="c1">Reguła ogólna: + s</h3><p class="ex">Paul et Marc sont grand<em>s</em>.<br>Lou et Léa sont grande<em>s</em>.</p></div>
+<div class="blk"><h3 class="c2">-s, -x: bez zmian</h3><p class="ex">Il est français. Ils sont français.<br>Il est roux. Ils sont roux.</p></div>
+<div class="blk"><h3 class="c3">-eau, -al → -aux</h3><p class="ex">beau → bea<em>ux</em><br>original → origin<em>aux</em><br>ale: banals, fatals, navals, finals</p></div></div>
+<p class="pl">Rodzaj żeński jest regularny: originales, sentimentales. Grupa mieszana ma rodzaj męski: Paul, Anne et Marie sont bruns.</p>
+<div class="chips"><span>grand ≠ petit</span><span>gros ≠ mince</span><span>jeune ≠ âgé</span><span>sympathique ≠ antipathique</span><span>amusant ≠ sérieux</span><span>intéressant ≠ ennuyeux</span></div>`},
+{lab:"Wstęp · kolory",t:"Des robes roses, <span>des pulls marron</span>",h:`<div class="cols">
+<div class="blk"><h3 class="c1">Od nazwy przedmiotu: bez zmian</h3><p class="ex">une robe orange<br>des pulls marron<br>des yeux noisette</p></div>
+<div class="blk"><h3 class="c2">Kolory złożone: bez zmian</h3><p class="ex">une robe vert foncé<br>des pulls bleu marine<br>des yeux gris clair</p></div>
+<div class="blk"><h3 class="c3">Wyjątki: uzgadniają się</h3><p class="ex">des robes ros<em>es</em><br>des chemises violett<em>es</em><br>des cheveux châtain<em>s</em></p></div></div>`},
+{lab:"Wstęp · zaimki",t:"On est <span>prêts&#8239;?</span>",h:`<div class="gr" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px 32px">
+<div><em>je, tu</em>: rodzaj osoby, liczba pojedyncza<br>Tu es étudiante, Sylvia&#8239;?</div>
+<div><em>vous</em> grzecznościowe: liczba pojedyncza<br>Vous êtes prête, madame&#8239;?</div>
+<div><em>vous</em> do kilku osób: liczba mnoga<br>Vous êtes prêts, messieurs&#8239;?</div>
+<div><em>on</em> = tout le monde: męski, pojedyncza<br>En France, on est gourmand.</div>
+<div><em>on</em> = nous: czasownik pojedyncza, przymiotnik mnoga<br>Anna et moi, on est fatiguées.</div>
+<div><em>on</em> = mężczyzna lub kobieta: pojedyncza<br>Quand on est sportive, on est musclée.</div></div>`},
+{lab:"Wstęp · funkcje",t:"Un directeur, <span>une directrice</span>",h:`<div class="cols">
+<div class="blk"><div class="cj"><span>un attaché</span><span>une attaché<em>e</em></span><span>un assistant</span><span>une assistant<em>e</em></span><span>un fonctionnaire</span><span>une fonctionnaire</span><span>un directeur adjoint</span><span>une direct<em>rice</em> adjoint<em>e</em></span><span>un premier conseiller</span><span>une premi<em>ère</em> conseill<em>ère</em></span></div></div>
+<div class="blk"><p class="pl">Inne zawody i funkcje z lekcji:</p><div class="chips"><span>un diplomate</span><span>un ambassadeur</span><span>un commissaire</span><span>un chargé de mission</span><span>un journaliste</span><span>un interprète</span><span>un traducteur</span><span>un expert international</span></div></div></div>`},
+{lab:"Wstęp · à i de",t:"Au, à la, <span>aux…</span>",h:`<div class="cols">
+<div class="blk"><h3 class="c1">à</h3><div class="cj" style="grid-template-columns:minmax(0,1fr)"><span>à + le = <em>au</em> · Il est au Conseil de l'Europe.</span><span>à + la = <em>à la</em> · Il travaille à la Banque centrale.</span><span>à + l' = <em>à l'</em> · Il est à l'UNESCO.</span><span>à + les = <em>aux</em> · Elle est consultante aux Nations Unies.</span></div></div>
+<div class="blk"><h3 class="c2">de</h3><div class="cj" style="grid-template-columns:minmax(0,1fr)"><span>de + le = <em>du</em> · Il est chargé du programme.</span><span>de + la = <em>de la</em> · Il est responsable de la sécurité.</span><span>de + l' = <em>de l'</em> · Il s'occupe de l'énergie nucléaire.</span><span>de + les = <em>des</em> · Il est chargé des problèmes écologiques.</span></div></div></div>`},
+{lab:"Wstęp · pytania",t:"Qui est-ce <span>qui…&#8239;?</span>",h:`<div class="gr" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))">
+<div><em>Où</em> · Il habite où&#8239;?</div><div><em>Quand</em> · Tu pars quand&#8239;?</div><div><em>Comment</em> · Elle s'appelle comment&#8239;?</div><div><em>Qui est-ce</em> · La dame brune, qui est-ce&#8239;?</div><div><em>Qu'est-ce que</em> · Qu'est-ce que tu fais au Parlement&#8239;?</div><div><em>Qu'est-ce qu'</em> · Qu'est-ce qu'il fait au Parlement&#8239;?</div><div><em>Qui est-ce qui</em> · Qui est-ce qui connaît la directrice&#8239;?</div></div>
+<p class="pl">Qu'est-ce que pyta o rzecz (co?), qui est-ce qui o osobę (kto?). Przed samogłoską que zmienia się w qu'.</p>`},
+{lab:"Wstęp · czasowniki",t:"Faire, connaître, <span>venir</span>",h:`<div class="cols">
+<div class="blk"><h3 class="c1">Faire</h3><p class="ex">je fai<em>s</em>, tu fai<em>s</em>, il fai<em>t</em><br>nous fais<em>ons</em>, vous fai<em>tes</em>, ils <em>font</em></p></div>
+<div class="blk"><h3 class="c2">Connaître</h3><p class="ex">je connai<em>s</em>, tu connai<em>s</em>, il connaî<em>t</em><br>nous connaiss<em>ons</em>, vous connaiss<em>ez</em>, ils connaiss<em>ent</em></p></div>
+<div class="blk"><h3 class="c3">Venir</h3><p class="ex">je vien<em>s</em>, tu vien<em>s</em>, il vien<em>t</em><br>nous ven<em>ons</em>, vous ven<em>ez</em>, ils vienn<em>ent</em></p></div></div>
+<div class="chips"><span>ONU</span><span>UE</span><span>OTAN</span><span>UNESCO</span><span>BCE</span><span>HCR</span></div>`}];
+
+function brief(i){
+ clear();S.bi=Math.max(0,Math.min(IN.length-1,i));const d=IN[S.bi],lastS=S.bi===IN.length-1;
+ app.innerHTML=`<section class="brief"><div class="btop"><span class="lab">${d.lab} · ${S.bi+1}/${IN.length}</span><button class="ghost" id="sk">Pomiń wstęp</button></div>
+ <div class="slide fade"><h2>${d.t}</h2>${d.h}</div>
+ <div class="bnav"><button class="ghost" id="pv" ${S.bi?'':'style="visibility:hidden"'}>Wstecz</button><div class="dots">${IN.map((_,k)=>`<i class="${k===S.bi?'on':''}"></i>`).join('')}</div>
+ <button class="cta" id="nb">${lastS?'Rozpocznij misję':'Dalej'}</button></div></section>`;
+ document.getElementById('sk').onclick=()=>go(0);
+ document.getElementById('pv').onclick=()=>brief(S.bi-1);
+ const nb=document.getElementById('nb');nb.onclick=()=>lastS?go(0):brief(S.bi+1);nb.focus();
+ scrollTo(0,0);
+}
+function go(from){S.score=0;S.streak=0;S.res=[];S.last=-1;S.lv=typeof from==='number'?from:0;level()}
+
+/* ===== gra ===== */
+const T=20,KEY='qui-rekord',app=document.getElementById('app');
+const S={timed:true,lv:0,qi:0,score:0,lvStart:0,streak:0,last:-1,res:[],cur:[],done:false,pos:0,opts:[],t0:0,raf:0,tm:[]};
+const rec=()=>{try{return +localStorage.getItem(KEY)||0}catch(e){return 0}};
+const setRec=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+const clear=()=>{cancelAnimationFrame(S.raf);S.tm.forEach(clearTimeout);S.tm=[]};
+const star=on=>`<svg class="${on?'on':''}" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z" fill="${on?'#ffb829':'none'}" stroke="${on?'#ffb829':'#444'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const mark=i=>`<svg class="k" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 L21.5 19.5 H2.5Z" stroke="${['#8052ff','#ffb829','#1fb89a','#ff4fb8'][i]}" stroke-linejoin="round"/></svg>`;
+const fill=(s,w,cls)=>s.replace('___',`<span class="blank ${cls||''}">${w||'&nbsp;'}</span>`);
+
+function start(){
+ clear();const r=rec();
+ app.innerHTML=`<section class="start fade"><div class="col"><span class="lab">Francuski · Unité 2</span>
+ <h1 style="font-size:clamp(38px,5.6vw,76px)">Qui sont-ils&#8239;? <span>Que font-ils&#8239;?</span></h1>
+ <p>Przymiotniki (rodzaj, liczba, kolory, zaimki), funkcje, przyimki à i de, pytania oraz faire, connaître i venir.</p>
+ <span class="lab">Możesz zacząć od wybranego poziomu</span>
+ <ul class="levels">${LV.map((l,i)=>`<li><button data-l="${i}"><b>0${i+1}</b>${l.name}<span>${l.qs.length} pytań</span></button></li>`).join('')}</ul>
+ <div class="row" style="justify-content:start"><button class="cta" id="br">Zacznij od wstępu</button><button class="ghost" id="go">Od razu do gry</button></div>
+ <button class="toggle" id="tg" aria-pressed="${!S.timed}"><span class="sw"></span>Bez czasu (do omawiania z grupą)</button>
+ ${r?`<div class="rec">Rekord na tym urządzeniu: <b>${r}</b> pkt</div>`:''}</div><div id="hero"></div></section>`;
+ document.getElementById('tg').onclick=e=>{S.timed=!S.timed;e.currentTarget.setAttribute('aria-pressed',!S.timed)};
+ document.getElementById('go').onclick=()=>go(0);
+ app.querySelectorAll('.levels button').forEach(x=>x.onclick=()=>go(+x.dataset.l));
+ document.getElementById('br').onclick=()=>brief(0);
+ document.getElementById('br').focus();
+}
+function level(){
+ clear();S.qi=0;S.cur=[];S.lvStart=S.score;S.streak=0;let n=3;
+ const draw=()=>{app.innerHTML=`<section class="panel"><span class="lab">Poziom ${S.lv+1} z ${LV.length}</span><h2>${LV[S.lv].name}</h2><div class="big count" key="${n}">${n||'Go'}</div></section>`};
+ draw();
+ const tick=()=>{n--;if(n<0){question();return}draw();S.tm.push(setTimeout(tick,750))};
+ S.tm.push(setTimeout(tick,850));
+}
+function track(){
+ let h='';for(let l=0;l<LV.length;l++){if(l)h+='<li class="gap"></li>';for(let i=0;i<LV[l].qs.length;i++){let c='';const r=l<S.lv?S.res[l]:l===S.lv?S.cur:null;if(r&&r[i])c=r[i].ok?'ok':'no';else if(l===S.lv&&i===S.qi)c='now';h+=`<li class="${c}"></li>`}}
+ return `<ol class="track">${h}</ol>`;
+}
+function hud(){return `<div class="hud"><span class="lv">${LV[S.lv].name}</span><span class="stats lab"><span>Poziom<b>${S.lv+1}/${LV.length}</b></span><span>Pytanie<b>${S.qi+1}/${LV[S.lv].qs.length}</b></span><span>Punkty<b id="sc">${S.score}</b></span>${S.streak>=2?`<span class="ser">Seria ${S.streak}${S.streak>=2?' · następna ×2':''}</span>`:''}</span></div>`}
+function question(){
+ clear();const q=LV[S.lv].qs[S.qi];
+ let p;do{p=Math.floor(Math.random()*4)}while(p===S.last);S.last=p;S.pos=p;
+ const b=[...q.bad].sort(()=>Math.random()-.5);S.opts=[];let j=0;for(let i=0;i<4;i++)S.opts.push(i===p?q.ok:b[j++]);
+ S.done=false;
+ app.innerHTML=`${hud()}${track()}${S.timed?'<div class="timer" id="tb"><i id="ti"></i></div>':''}
+ <div class="q fade"><div class="lab">Wybierz poprawną odpowiedź</div><div class="s" id="qs">${fill(q.s)} ${q.v?`<span class="v">(${q.v})</span>`:''}</div></div>
+ <div class="ans">${S.opts.map((o,i)=>`<button class="fade" style="animation-delay:${.08*i+.15}s" data-i="${i}">${mark(i)}<span>${o}</span></button>`).join('')}</div>
+ <div id="fb"></div>`;
+ app.querySelectorAll('.ans button').forEach(x=>x.onclick=()=>answer(+x.dataset.i));
+ if(S.timed){S.t0=performance.now();const bar=document.getElementById('ti'),tb=document.getElementById('tb');
+  const loop=now=>{const left=Math.max(0,T-(now-S.t0)/1000);bar.style.width=left/T*100+'%';tb.classList.toggle('low',left<5);if(left<=0){answer(null);return}S.raf=requestAnimationFrame(loop)};S.raf=requestAnimationFrame(loop)}
+}
+function answer(i){
+ if(S.done)return;S.done=true;cancelAnimationFrame(S.raf);
+ const q=LV[S.lv].qs[S.qi],ok=i===S.pos;let pts=0,dbl=false;
+ if(ok){S.streak++;const left=S.timed?Math.max(0,T-(performance.now()-S.t0)/1000):0;pts=10+Math.round(10*left/T);if(S.streak>=3){pts*=2;dbl=true}S.score+=pts}else S.streak=0;
+ S.cur.push({q,ok});
+ const bs=app.querySelectorAll('.ans button');
+ bs.forEach((x,k)=>{x.style.animation='none';x.classList.add(k===S.pos?'good':k===i?'wrong':'dim')});
+ if(ok)burst(bs[S.pos],dbl?70:40);
+ document.getElementById('qs').innerHTML=`${fill(q.s,q.ok,'fill')} ${q.v?`<span class="v">(${q.v})</span>`:''}`;
+ document.getElementById('sc').textContent=S.score;
+ const head=ok?'Dobrze.':i===null?'Czas minął.':'Niestety.';
+ document.getElementById('fb').innerHTML=`<div class="fb fade ${ok?'':'no'}"><p><strong>${head}</strong> ${q.why}</p>${ok?`<span class="pts">+${pts}${dbl?' ×2 za serię':''}</span>`:''}<button class="cta" id="nx">Dalej</button></div>`;
+ document.getElementById('nx').onclick=next;document.getElementById('nx').focus();
+}
+function next(){S.qi++;if(S.qi<LV[S.lv].qs.length)question();else levelEnd()}
+function levelEnd(){
+ clear();const N=LV[S.lv].qs.length,need=Math.ceil(N*.6),c=S.cur.filter(r=>r.ok).length,pass=c>=need,last=S.lv===LV.length-1;
+ if(pass){S.res[S.lv]=S.cur;if(last){final();return}}
+ app.innerHTML=`<section class="panel fade"><span class="lab">Poziom ${S.lv+1}: ${LV[S.lv].name}</span><div class="big">${c}/${N}</div>
+ <h2>${pass?'Poziom zaliczony':`Potrzeba co najmniej ${need} dobrych`}</h2><p class="score">${S.score} pkt</p>
+ <div class="row">${pass?'<button class="cta" id="a">Następny poziom</button>':'<button class="cta" id="a">Spróbuj jeszcze raz</button><button class="ghost" id="b">Zakończ i zobacz wynik</button>'}</div></section>`;
+ const a=document.getElementById('a');a.onclick=()=>{if(pass)S.lv++;else S.score=S.lvStart;level()};
+ if(!pass)document.getElementById('b').onclick=()=>{S.res[S.lv]=S.cur;final()};
+ if(pass)burst(a,50);a.focus();
+}
+function final(){
+ clear();const all=S.res.flat(),TOT=LV.reduce((a,l)=>a+l.qs.length,0),c=all.filter(r=>r.ok).length,st=c>=TOT*.85?3:c>=TOT*.6?2:1,old=rec(),nr=S.score>old;
+ if(nr)setRec(S.score);
+ const wr=all.filter(r=>!r.ok);
+ app.innerHTML=`<section class="panel fade"><span class="lab">Koniec misji</span><div class="stars" id="st">${[0,1,2].map(k=>star(k<st)).join('')}</div>
+ <p class="score">${c}/${TOT} dobrych · ${S.score} pkt</p><p>${nr?'Nowy rekord na tym urządzeniu.':`Rekord na tym urządzeniu: ${Math.max(old,S.score)} pkt`}</p>
+ ${wr.length?`<span class="lab">Do powtórki</span><ul class="review">${wr.map(r=>`<li>${r.q.s.replace('___','<b>'+r.q.ok+'</b>')}<small>${r.q.why}</small></li>`).join('')}</ul>`:'<p>Bez błędów, nic do powtórki.</p>'}
+ <div class="row"><button class="cta" id="a">Zagraj jeszcze raz</button><button class="ghost" id="w">Wróć do wstępu</button></div></section>`;
+ document.getElementById('a').onclick=start;
+ document.getElementById('w').onclick=()=>brief(0);
+ S.tm.push(setTimeout(()=>burst(document.getElementById('st'),st*40),500));
+}
+document.addEventListener('keydown',e=>{
+ const k=e.key.toUpperCase(),m={'1':0,'2':1,'3':2,'4':3,A:0,B:1,C:2,D:3};
+ if(app.querySelector('.ans')&&!S.done&&k in m){answer(m[k]);e.preventDefault()}
+ if(app.querySelector('.brief')){if(e.key==='ArrowRight'){S.bi<IN.length-1?brief(S.bi+1):go(0)}if(e.key==='ArrowLeft'&&S.bi)brief(S.bi-1)}
+});
+start();
+}
+</script>
+</body>
+</html>
